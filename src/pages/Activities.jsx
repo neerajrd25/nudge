@@ -22,6 +22,7 @@ import {
   rem,
   Divider,
   Grid,
+  Alert,
   SegmentedControl,
 } from '@mantine/core';
 import {
@@ -34,7 +35,8 @@ import {
   IconTrophy,
   IconCloudUpload,
   IconRefresh,
-  IconFilter
+  IconFilter,
+  IconInfoCircle,
 } from '@tabler/icons-react';
 import {
   getStoredAuthData,
@@ -49,6 +51,9 @@ import { autoMatchActivities, manualLinkActivityToWorkout } from '../utils/plann
 import { MetricCard } from '../components/ui/MetricCard';
 
 function Activities() {
+  const authData = getStoredAuthData();
+  const isGarminMode = authData?.accessToken === 'local_profile_bypass';
+
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -419,17 +424,35 @@ function Activities() {
 
   return (
     <Stack gap="xl">
+      {isGarminMode && (
+        <Alert
+          icon={<IconInfoCircle size={20} />}
+          title="Garmin Sync Mode Active"
+          color="blue"
+          variant="light"
+          radius="md"
+        >
+          Your training data is managed via the Garmin Connect CLI tool. Run <code style={{ background: 'rgba(255,255,255,0.1)', padding: '2px 6px', borderRadius: '4px', fontFamily: 'monospace' }}>npm run sync-garmin</code> in your project directory to import your latest watch data, then click <strong>Refresh Garmin Data</strong> below to update the view.
+        </Alert>
+      )}
+
       <Group justify="space-between" align="center">
         <Title order={1}>Activities</Title>
         <Group>
           <Button
-            onClick={() => syncWithStrava(true)}
+            onClick={() => {
+              if (isGarminMode) {
+                refreshData();
+              } else {
+                syncWithStrava(true);
+              }
+            }}
             variant="light"
             size="sm"
             leftSection={<IconRefresh size={16} />}
             loading={loading}
           >
-            Sync with Strava
+            {isGarminMode ? 'Refresh Garmin Data' : 'Sync with Strava'}
           </Button>
           <SegmentedControl
             value={filterType}

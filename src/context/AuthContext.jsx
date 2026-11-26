@@ -48,6 +48,23 @@ export const AuthProvider = ({ children }) => {
     window.location.href = getAuthorizationUrl();
   };
 
+  const loginAsLocalAthlete = (name = "Garmin Athlete") => {
+    const localAthlete = {
+      id: "garmin_user",
+      firstname: name.split(' ')[0] || "Garmin",
+      lastname: name.split(' ').slice(1).join(' ') || "Athlete",
+      profile: "https://www.garmin.com/en-US/favicon.ico",
+    };
+    localStorage.setItem('strava_access_token', 'local_profile_bypass');
+    localStorage.setItem('strava_refresh_token', 'local_profile_bypass');
+    localStorage.setItem('strava_expires_at', '9999999999');
+    localStorage.setItem('strava_athlete', JSON.stringify(localAthlete));
+    
+    setAthlete(localAthlete);
+    setIsAuthenticated(true);
+    window.dispatchEvent(new Event('authChanged'));
+  };
+
   const logout = () => {
     clearAuthData();
     setAthlete(null);
@@ -62,6 +79,7 @@ export const AuthProvider = ({ children }) => {
     isAuthenticated,
     loading,
     login,
+    loginAsLocalAthlete,
     logout,
     refreshAuth,
   };

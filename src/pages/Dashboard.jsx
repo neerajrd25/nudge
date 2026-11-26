@@ -14,6 +14,7 @@ import {
   Divider,
   UnstyledButton,
   Badge,
+  Alert,
 } from '@mantine/core';
 import { useAuth } from '../context/AuthContext';
 import { MetricCard } from '../components/ui/MetricCard';
@@ -31,6 +32,7 @@ import {
   IconPool,
   IconMoon,
   IconCheck,
+  IconInfoCircle,
 } from '@tabler/icons-react';
 import {
   Chart as ChartJS,
@@ -290,8 +292,22 @@ export function Dashboard() {
     return `${Math.floor(diffHours / 24)} day${Math.floor(diffHours / 24) > 1 ? 's' : ''} ago`;
   };
 
+  const isGarminMode = athlete?.id === 'garmin_user';
+
   return (
     <Stack gap="xl">
+      {isGarminMode && (
+        <Alert
+          icon={<IconInfoCircle size={20} />}
+          title="Garmin Sync Companion"
+          color="blue"
+          variant="light"
+          radius="md"
+        >
+          Keep your activity charts up to date by running <code style={{ background: 'rgba(255,255,255,0.1)', padding: '2px 6px', borderRadius: '4px', fontFamily: 'monospace' }}>npm run sync-garmin</code> in your terminal. Once completed, click <strong>Refresh Metrics</strong> below to reload the dashboard graphs.
+        </Alert>
+      )}
+
       <Paper
         withBorder
         p="xl"
@@ -318,7 +334,7 @@ export function Dashboard() {
             onClick={handleRefreshMetrics}
             loading={loadingMetrics}
           >
-            Sync Metrics
+            {isGarminMode ? "Refresh Metrics" : "Sync Metrics"}
           </Button>
         </Group>
       </Paper>

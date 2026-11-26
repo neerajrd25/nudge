@@ -23,7 +23,7 @@ import { Carousel } from '@mantine/carousel';
 
 export function Landing() {
   const navigate = useNavigate();
-  const { athlete, isAuthenticated, login } = useAuth();
+  const { athlete, isAuthenticated, login, loginAsLocalAthlete } = useAuth();
 
   const slides = [
     {
@@ -137,6 +137,27 @@ export function Landing() {
                         </Text>
 
                         <Group gap="md">
+                          <Button
+                            onClick={() => loginAsLocalAthlete("Garmin Athlete")}
+                            size="lg"
+                            h={rem(54)}
+                            style={{
+                              background: 'linear-gradient(45deg, #172B4D 0%, #3B5998 100%)',
+                              padding: `0 ${rem(24)}`,
+                              borderRadius: rem(8),
+                              display: 'flex',
+                              alignItems: 'center',
+                              fontWeight: 600,
+                              color: '#fff',
+                              border: 'none',
+                              transition: 'transform 0.15s ease',
+                              boxShadow: '0 4px 12px rgba(23, 43, 77, 0.3)'
+                            }}
+                            onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
+                            onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
+                          >
+                            Use Garmin Sync Mode
+                          </Button>
                           <Button
                             onClick={login}
                             size="lg"

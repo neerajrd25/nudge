@@ -38,6 +38,20 @@ export const syncAllDataToFirebase = async (authData, onProgress = null, startDa
     throw new Error('No athlete ID found in authentication data');
   }
 
+  if (accessToken === 'local_profile_bypass') {
+    onProgress?.('Garmin sync mode active. Skipping Strava fetch...');
+    return {
+      success: true,
+      results: {
+        athlete: { success: true, data: authData.athlete },
+        stats: { success: true, data: {} },
+        activities: { success: true, count: 0, message: 'Managed by Garmin Sync script' }
+      },
+      errors: [],
+      lastSyncTime: new Date().toISOString()
+    };
+  }
+
   try {
     // Refresh token if expired
     if (isTokenExpired() && authData.refreshToken) {
@@ -170,6 +184,15 @@ export const quickSync = async (authData, dataTypes = ['activities'], onProgress
 
   if (!athleteId) {
     throw new Error('No athlete ID found in authentication data');
+  }
+
+  if (accessToken === 'local_profile_bypass') {
+    onProgress?.('Garmin sync mode active. Skipping Strava fetch...');
+    return {
+      athlete: { success: true },
+      stats: { success: true },
+      activities: { success: true, count: 0 }
+    };
   }
 
   // Refresh token if expired
